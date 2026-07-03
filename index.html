@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FULLBOX Trading — 멀티에셋 AI 자동운용 플랫폼</title>
+<meta name="description" content="FULLBOX Trading은 주식·FX·원자재·코인 5개 자산군 전략을 분리 운용하는 AI 자동매매 플랫폼입니다. 비수탁 API 연동, 저레버리지 원칙, 성과의 라이브·모의·백테스트 구분 공시.">
+<meta property="og:title" content="FULLBOX Trading — 멀티에셋 AI 자동운용 플랫폼">
+<meta property="og:description" content="손실 통제가 먼저입니다. 5개 자산군 분리 전략, 비수탁 API 연동, 투명한 성과 공시 원칙.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --navy:#0B1F3A;          /* 헤더/헤딩 잉크 */
+  --navy-2:#12304F;        /* 헤더 보조 */
+  --ink:#1B2A3D;           /* 본문 */
+  --sub:#5B6B7F;           /* 보조 텍스트 */
+  --line:#DCE3EC;          /* 1px 보더 */
+  --paper:#FFFFFF;
+  --paper-2:#F5F7FA;       /* 섹션 교차 배경 */
+  --blue:#3182F6;          /* 포인트 블루 */
+  --blue-ink:#1B5CD8;
+  --live:#0E8A5F;          /* LIVE 배지 */
+  --paperb:#3182F6;        /* PAPER 배지 */
+  --bt:#6B7684;            /* BACKTEST 배지 */
+  --risk-l:#0E8A5F; --risk-m:#C8791E; --risk-h:#D64545;
+  --warn-bg:#FFF9E8; --warn-bd:#C9A227;
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color:var(--ink);background:var(--paper);
+  font-size:16px;line-height:1.65;letter-spacing:-0.01em;
+  font-feature-settings:"tnum";
+}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ── 헤더 ─────────────────────────── */
+.gnb{position:sticky;top:0;z-index:100;background:var(--navy);border-bottom:1px solid var(--navy-2)}
+.gnb-in{max-width:1080px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px}
+.brand{color:#fff;font-weight:800;font-size:17px;letter-spacing:0;white-space:nowrap}
+.brand small{display:block;font-weight:500;font-size:10.5px;color:#8FA5C0;letter-spacing:.14em;margin-top:-2px}
+.gnb-nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gnb-nav a{color:#C7D3E2;font-size:13.5px;font-weight:600;padding:8px 11px;border-radius:6px;white-space:nowrap}
+.gnb-nav a:hover{color:#fff;background:var(--navy-2)}
+.gnb-cta{margin-left:8px;background:var(--blue);color:#fff;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:8px;white-space:nowrap}
+.gnb-cta:hover{background:var(--blue-ink)}
+
+/* ── 공통 섹션 ────────────────────── */
+section{padding:88px 0}
+section.alt{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--blue);margin-bottom:12px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.25;font-weight:800;color:var(--navy);letter-spacing:-0.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.3;font-weight:800;color:var(--navy);letter-spacing:-0.02em;margin-bottom:14px}
+h3{font-size:18px;font-weight:700;color:var(--navy)}
+.lead{font-size:17px;color:var(--sub);max-width:720px;margin-top:8px}
+.footnote{font-size:12.5px;color:var(--sub);margin-top:10px}
+
+/* ── 배지 시스템 (시그니처 컴포넌트) ── */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid;vertical-align:middle}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-live{color:var(--live);border-color:var(--live);background:#EDF8F3}
+.b-paper{color:var(--paperb);border-color:var(--paperb);background:#EEF5FF}
+.b-bt{color:var(--bt);border-color:var(--bt);background:#F2F4F6}
+.b-run{color:var(--live);border-color:var(--live);background:#EDF8F3}
+.b-prep{color:var(--risk-m);border-color:var(--risk-m);background:#FDF6EC}
+.b-plan{color:var(--bt);border-color:var(--bt);background:#F2F4F6}
+.risk{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:6px}
+.r-l{color:var(--risk-l);background:#EDF8F3}
+.r-m{color:var(--risk-m);background:#FDF6EC}
+.r-h{color:#fff;background:var(--risk-h)}
+
+/* ── 성과 표기 원칙 배너 ───────────── */
+.principle{background:var(--navy);color:#C7D3E2;font-size:13px;padding:10px 0;border-top:1px solid var(--navy-2)}
+.principle .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.principle strong{color:#fff;font-weight:700}
+.principle .legend{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+
+/* ── Hero ─────────────────────────── */
+.hero{padding:96px 0 72px;background:
+  linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 100%)}
+.hero .lead{font-size:18px;margin-top:18px}
+.hero-cta{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;padding:13px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:background .15s}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:var(--blue-ink)}
+.btn-s{background:#fff;color:var(--navy);border-color:var(--line)}.btn-s:hover{border-color:var(--blue);color:var(--blue-ink)}
+.btn-t{background:transparent;color:var(--sub)}.btn-t:hover{color:var(--navy)}
+.struct-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:44px}
+.struct-kpi>div{background:#fff;padding:20px 18px}
+.struct-kpi .k{font-size:22px;font-weight:800;color:var(--navy)}
+.struct-kpi .l{font-size:12.5px;color:var(--sub);margin-top:3px}
+
+/* ── 카드/그리드 ───────────────────── */
+.grid{display:grid;gap:16px;margin-top:32px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card h3{margin-bottom:8px}
+.card p{font-size:14.5px;color:var(--sub)}
+.card .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.kv{font-size:13.5px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.kv dt{color:var(--sub);font-weight:500}.kv dd{color:var(--navy);font-weight:700;text-align:right}
+
+/* ── 경고문 컴포넌트 ────────────────── */
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-bd);border-radius:0 8px 8px 0;padding:14px 18px;font-size:13.5px;color:#6B5B1E;margin-top:18px}
+.warn strong{color:#4E4213}
+
+/* ── 표 ──────────────────────────── */
+.tbl-wrap{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px;background:#fff}
+th{font-size:12.5px;font-weight:700;color:var(--sub);text-align:left;padding:12px 14px;border-bottom:2px solid var(--line);letter-spacing:.02em;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td strong{color:var(--navy)}
+
+/* ── 아키텍처 스택 ──────────────────── */
+.stack{margin-top:32px;display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:52px 200px 1fr;gap:18px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.layer .no{font-size:13px;font-weight:800;color:var(--blue);padding-top:2px}
+.layer .nm{font-weight:800;color:var(--navy);font-size:15px}
+.layer .ds{font-size:14px;color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.chip{font-size:12.5px;font-weight:700;color:var(--navy);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px}
+
+/* ── 리스크 3단 ─────────────────────── */
+.tier{border-left:3px solid var(--blue);padding-left:20px;margin-top:26px}
+.tier h3{margin-bottom:6px}
+.tier ul{list-style:none;margin-top:8px}
+.tier li{font-size:14.5px;color:var(--sub);padding:4px 0 4px 16px;position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+
+/* ── 요금제 ─────────────────────────── */
+.plan{position:relative}
+.plan .price{font-size:26px;font-weight:800;color:var(--navy);margin:8px 0 2px}
+.plan .per{font-size:13px;color:var(--sub);font-weight:500}
+.plan ul{list-style:none;margin:16px 0}
+.plan li{font-size:14px;color:var(--sub);padding:5px 0 5px 20px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--blue);font-weight:800}
+.plan .btn{width:100%;margin-top:6px}
+
+/* ── 규제 로드맵/블록 ────────────────── */
+.reg-block{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:22px 24px;margin-top:16px}
+.reg-block h3{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.reg-block p,.reg-block li{font-size:14.5px;color:var(--sub)}
+.reg-block ul{list-style:none;margin-top:6px}
+.reg-block li{padding:3px 0 3px 16px;position:relative}
+.reg-block li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+
+/* ── 문의 ──────────────────────────── */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:32px}
+.contact-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:26px 24px;display:flex;flex-direction:column}
+.contact-card p{font-size:14px;color:var(--sub);margin:8px 0 18px;flex:1}
+.company-info{margin-top:40px;font-size:13.5px;color:var(--sub);border-top:1px solid var(--line);padding-top:22px}
+.company-info strong{color:var(--navy)}
+
+/* ── 푸터 ──────────────────────────── */
+footer{background:var(--navy);color:#8FA5C0;padding:56px 0 40px;font-size:13px;line-height:1.7}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px}
+footer h4{color:#fff;font-size:13px;font-weight:700;margin-bottom:10px;letter-spacing:.06em}
+footer a:hover{color:#fff}
+footer .legal{border-top:1px solid var(--navy-2);margin-top:36px;padding-top:24px;font-size:12px}
+footer .legal strong{color:#C7D3E2}
+
+@media (max-width:860px){
+  .g2,.g3,.struct-kpi,.contact-grid,footer .cols{grid-template-columns:1fr 1fr}
+  .layer{grid-template-columns:40px 1fr}
+  .layer .ds{grid-column:1/-1}
+}
+@media (max-width:560px){
+  section{padding:64px 0}
+  .g2,.g3,.struct-kpi,.contact-grid,footer .cols{grid-template-columns:1fr}
+  .gnb-nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ 헤더 ═══ -->
+<header class="gnb">
+  <div class="gnb-in">
+    <a href="#top" class="brand">FULLBOX Trading<small>풀박스 트레이딩</small></a>
+    <nav class="gnb-nav" aria-label="주요 메뉴">
+      <a href="#strategy">전략</a>
+      <a href="#risk">리스크관리</a>
+      <a href="#infra">API 연동</a>
+      <a href="#performance">성과</a>
+      <a href="#b2b">기관제휴</a>
+      <a href="#pricing">요금제</a>
+      <a href="#compliance">규제·면책</a>
+    </nav>
+    <a href="#contact" class="gnb-cta">문의하기</a>
+  </div>
+</header>
+
+<!-- ═══ 성과 표기 원칙 배너 (상시 노출) ═══ -->
+<div class="principle" role="note">
+  <div class="wrap">
+    <span><strong>성과 표기 원칙</strong> — 모든 성과는 산정 기간·기준과 함께 세 가지 배지로 구분해 공시합니다. 과거 성과는 미래 수익을 보장하지 않습니다.</span>
+    <span class="legend">
+      <span class="badge b-live">LIVE 실계좌</span>
+      <span class="badge b-paper">PAPER 모의</span>
+      <span class="badge b-bt">BACKTEST</span>
+    </span>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ═══ 1. Hero (부록 A-2 균형형) ═══ -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">MULTI-ASSET AI TRADING PLATFORM</p>
+    <h1>멀티에셋 AI 자동운용,<br>손실 통제가 먼저입니다.</h1>
+    <p class="lead">
+      FULLBOX Trading은 5개 자산군 전략을 24시간 자동 감시하는 AI 트레이딩 플랫폼입니다.
+      저레버리지 원칙, ATR 기반 동적 손절, 다단계 서킷브레이커로 <strong style="color:var(--navy)">강제청산 회피를 목표로 설계</strong>되었습니다.
+      비수탁 API 연동 — 자금은 언제나 고객 계좌에 있습니다.
+    </p>
+    <div class="hero-cta">
+      <a href="#pricing" class="btn btn-p">무료 모의계정 시작</a>
+      <a href="#contact" class="btn btn-s">프리미엄 상담 예약</a>
+      <a href="#b2b" class="btn btn-t">기관용 기술문서 요청 →</a>
+    </div>
+    <div class="struct-kpi" aria-label="플랫폼 구조 지표">
+      <div><div class="k num">5개</div><div class="l">분리 운용 자산군 전략</div></div>
+      <div><div class="k">24시간</div><div class="l">리스크 엔진 자동 감시</div></div>
+      <div><div class="k num">&lt; 500ms</div><div class="l">주문 체결 지연 목표</div></div>
+      <div><div class="k">비수탁</div><div class="l">출금 권한 없는 API 연동</div></div>
+    </div>
+    <p class="footnote">위 지표는 시스템 설계 사양이며 수익률 지표가 아닙니다. 성과는 <a href="#performance" style="color:var(--blue);font-weight:600">성과 공시</a>에서 산정 기준과 함께 확인하십시오.</p>
+  </div>
+</section>
+
+<!-- ═══ 2. 전략 5카드 ═══ -->
+<section id="strategy" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">STRATEGIES</p>
+    <h2>자산군별로 분리된 5개 전략 엔진</h2>
+    <p class="lead">하나의 만능 엔진은 없습니다. 자산군마다 수익의 원천과 리스크의 성격이 다르기에, 전략·한도·감시 체계를 각각 분리해 운용합니다. 목표수익률은 내부 목표 밴드이며 실현을 보장하지 않습니다.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>글로벌 주식·지수 시스템</h3>
+        <div class="meta"><span class="risk r-m">리스크 中</span><span class="badge b-paper">PAPER 운용 중</span></div>
+        <p>모멘텀과 평균회귀를 결합한 시스템 트레이딩. 지수를 이기는 것이 아니라, 같은 수익을 더 낮은 낙폭으로 추구합니다.</p>
+        <dl class="kv">
+          <div><dt>목표수익률 밴드(연)</dt><dd class="num">8 ~ 15%</dd></div>
+          <div><dt>벤치마크 관점</dt><dd>S&amp;P500 대비 위험조정수익</dd></div>
+          <div><dt>주요 리스크</dt><dd>시장 급락 시 베타 노출</dd></div>
+          <div><dt>연동 인프라</dt><dd>IBKR API · Alpaca</dd></div>
+          <div><dt>대상 고객</dt><dd>기관 · 프리미엄 · 리테일</dd></div>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3>FX 시스템 트레이딩</h3>
+        <div class="meta"><span class="risk r-m">리스크 中</span><span class="badge b-paper">PAPER 운용 중</span></div>
+        <p>캐리와 단기 추세를 결합해 24시간 유동성 시장에서 규칙 기반으로만 진입·청산합니다. 재량 판단은 개입하지 않습니다.</p>
+        <dl class="kv">
+          <div><dt>목표수익률 밴드(연)</dt><dd class="num">8 ~ 12%</dd></div>
+          <div><dt>벤치마크 관점</dt><dd>Barclay Currency Traders Index</dd></div>
+          <div><dt>주요 리스크</dt><dd>정책금리 급변 · 시장 개입</dd></div>
+          <div><dt>연동 인프라</dt><dd>IBKR FX(IDEALPRO)</dd></div>
+          <div><dt>대상 고객</dt><dd>기관 · 프리미엄</dd></div>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3>원자재·선물 추세추종 (CTA형)</h3>
+        <div class="meta"><span class="risk r-m">리스크 中</span><span class="badge b-bt">BACKTEST 검증</span></div>
+        <p>글로벌 선물 시장의 중장기 추세를 따르는 Managed Futures 계열 전략. 주식·채권과 상관관계가 낮은 분산 엔진 역할을 합니다.</p>
+        <dl class="kv">
+          <div><dt>목표수익률 밴드(연)</dt><dd class="num">8 ~ 12%</dd></div>
+          <div><dt>벤치마크 관점</dt><dd>Barclay CTA Index</dd></div>
+          <div><dt>주요 리스크</dt><dd>횡보장 손실 누적(whipsaw)</dd></div>
+          <div><dt>연동 인프라</dt><dd>CME 실시간 데이터 · IBKR 선물</dd></div>
+          <div><dt>대상 고객</dt><dd>기관 · 프리미엄</dd></div>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3>코인 마켓뉴트럴</h3>
+        <div class="meta"><span class="risk r-l">리스크 低~中</span><span class="badge b-paper">PAPER 운용 중</span></div>
+        <p>펀딩비 차익·베이시스·페어 트레이딩으로 코인 가격의 방향과 무관한 구조적 수익을 추구하는 절대수익형 전략입니다.</p>
+        <dl class="kv">
+          <div><dt>목표수익률 밴드(연)</dt><dd class="num">6 ~ 12%</dd></div>
+          <div><dt>벤치마크 관점</dt><dd>절대수익 (무위험수익률 + α)</dd></div>
+          <div><dt>주요 리스크</dt><dd>거래소 신용위험 · 펀딩비 역전</dd></div>
+          <div><dt>연동 인프라</dt><dd>다중 거래소 API 분산</dd></div>
+          <div><dt>대상 고객</dt><dd>프리미엄 · 중위험 리테일</dd></div>
+        </dl>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h3>코인 방향성 퀀트</h3>
+        <div class="meta"><span class="risk r-h">리스크 高</span><span class="badge b-paper">PAPER 운용 중</span></div>
+        <p>모멘텀·변동성 돌파 신호에 LLM 기반 뉴스 분석과 미결제약정(OI) Z-Score 모니터를 결합한 고위험·고변동 전략입니다. 높은 기대수익은 높은 변동성의 대가입니다. 저레버리지와 자동 감시로 청산위험을 최소화하도록 설계했습니다.</p>
+        <dl class="kv">
+          <div><dt>목표수익률 밴드(연)</dt><dd class="num">15 ~ 30% (고위험)</dd></div>
+          <div><dt>벤치마크 관점</dt><dd>BTC 보유 대비 위험조정수익</dd></div>
+          <div><dt>주요 리스크</dt><dd>급변동 갭 · 단기 -20% 이상 낙폭 가능 · 규제 변화</dd></div>
+          <div><dt>연동 인프라</dt><dd>거래소 API + Llama3 뉴스분석 + OI 모니터</dd></div>
+          <div><dt>대상 고객</dt><dd>고위험 감수 리테일 · 전문투자자</dd></div>
+        </dl>
+        <div class="warn"><strong>고위험 전략 고지.</strong> 본 전략은 단기간에 -20% 이상의 낙폭이 발생할 수 있습니다. 손실을 감내할 수 있는 범위의 자금만 배정하십시오. 가상자산은 법정화폐가 아니며, 거래소의 파산·해킹·출금제한 등 거래상대방 위험은 당사의 통제 범위 밖에 있습니다.</div>
+      </div>
+    </div>
+    <p class="footnote">공통 고지 — 모든 전략의 목표수익률은 내부 목표이며 실현을 보장하지 않습니다. 파생상품·레버리지 거래는 예치 증거금을 초과하는 손실이 발생할 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 3. 리스크관리 3단 ═══ -->
+<section id="risk">
+  <div class="wrap">
+    <p class="eyebrow">RISK MANAGEMENT</p>
+    <h2>수익 예측보다 손실 통제에 더 많은 코드를 씁니다</h2>
+    <p class="lead">FULLBOX Trading의 리스크 관리는 기능의 나열이 아니라 사전 — 실시간 — 사후로 이어지는 3단 체계입니다. 모든 판단은 기록되고, 모든 기록은 감사 가능합니다.</p>
+
+    <div class="tier">
+      <h3>1. 사전 통제 — 애초에 크게 잃을 수 없는 구조</h3>
+      <ul>
+        <li>포지션 크기는 Full Kelly의 25%만 사용하는 보수적 사이징을 따릅니다.</li>
+        <li>자산군별 노출 한도와 저레버리지 상한을 전략 단위로 강제합니다.</li>
+        <li>단일 종목·단일 거래소 집중을 시스템이 차단합니다.</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h3>2. 실시간 통제 — 매 초 감시하고, 조건이 되면 기계가 먼저 움직입니다</h3>
+      <ul>
+        <li>ATR 기반 트레일링 스탑이 포지션마다 동적 손절선을 재계산합니다.</li>
+        <li>증거금 사용률을 자동 감시해 임계치 접근 시 포지션을 선제 축소합니다.</li>
+        <li>Llama3 기반 뉴스·미결제약정(OI) Z-Score 모니터가 이상 신호를 감지하면 포지션을 50% 축소하거나 헤지합니다.</li>
+        <li>일간 손실 한도 도달 시 다단계 서킷브레이커가 전 포지션을 축소·정지합니다.</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h3>3. 사후 통제 — 검증할 수 없는 성과는 성과가 아닙니다</h3>
+      <ul>
+        <li>모든 주문·체결·리스크 이벤트는 감사로그로 보존됩니다.</li>
+        <li>Grafana 실시간 대시보드로 포지션·손익·리스크 지표를 모니터링하고, Telegram으로 즉시 알립니다.</li>
+        <li>월간 리포트에 성과와 낙폭을 산정 기준과 함께 제공합니다.</li>
+      </ul>
+    </div>
+    <p class="footnote">참고 — 모의운용 기간 중 강제청산 발생 0건 <span class="badge b-paper">PAPER</span> (실계좌 트랙레코드는 축적 중이며, 축적되는 대로 LIVE 배지로 구분 공시합니다). 위 체계는 손실 가능성을 제거하지 않으며, 청산위험의 최소화를 목표로 하는 설계입니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 4. 운영 아키텍처 / API 연동 ═══ -->
+<section id="infra" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">ARCHITECTURE &amp; API</p>
+    <h2>5계층 운영 아키텍처 — 운용 실체가 곧 신뢰입니다</h2>
+    <p class="lead">FULLBOX Trading은 고객 자금을 보관하지 않습니다(비수탁). 고객 계좌는 브로커·거래소에 그대로 있고, 당사는 출금 권한이 배제된 API로 주문 권한만 위임받습니다.</p>
+
+    <div class="stack">
+      <div class="layer"><div class="no">L1</div><div class="nm">고객 계정·온보딩</div><div class="ds">가입 심사(KYC) → 브로커·거래소 계좌 연결 → 출금 권한 없는 API Key 발급·등록 → 모의계정 검증 후 실전 전환</div></div>
+      <div class="layer"><div class="no">L2</div><div class="nm">전략 엔진</div><div class="ds">자산군별 5개 전략이 독립 프로세스로 동작. Python asyncio 기반 병렬 처리로 시장 데이터를 동시 분석</div></div>
+      <div class="layer"><div class="no">L3</div><div class="nm">주문 실행 엔진</div><div class="ds">체결 지연 500ms 이하 목표. 주식·선물·FX는 IBKR API, 미국 주식 보조는 Alpaca, 코인은 거래소 API로 라우팅</div></div>
+      <div class="layer"><div class="no">L4</div><div class="nm">리스크 엔진</div><div class="ds">주문 엔진과 분리 운영. 증거금·노출·레버리지를 독립 감시하며 서킷브레이커·비상 차단(Kill Switch) 권한 보유</div></div>
+      <div class="layer"><div class="no">L5</div><div class="nm">리포팅·감사로그</div><div class="ds">전 주문·이벤트 로그 보존, Grafana 대시보드, Telegram 알림, 월간 성과·낙폭 리포트</div></div>
+    </div>
+
+    <div class="chips" aria-label="연동 인프라">
+      <span class="chip">IBKR API — 주식·선물·FX 체결/계좌/리포팅</span>
+      <span class="chip">CME 실시간 데이터 — 원자재·선물 기준 소스</span>
+      <span class="chip">거래소 API — 코인 (다중 거래소 분산)</span>
+      <span class="chip">Alpaca — 미국 주식 보조</span>
+      <span class="chip">Grafana + Telegram — 실시간 모니터링</span>
+    </div>
+
+    <div class="grid g3">
+      <div class="card"><h3>권한 최소화</h3><p>API Key에서 출금 권한을 원천 배제합니다. 주문 권한과 조회 권한은 분리 운영됩니다.</p></div>
+      <div class="card"><h3>암호화·접근통제</h3><p>Key는 암호화 저장되며, 내부 접근은 역할 기반(RBAC)으로 통제되고 모든 접근이 기록됩니다.</p></div>
+      <div class="card"><h3>비상 차단</h3><p>이상 상황 시 고객과 당사 모두 즉시 연동을 차단할 수 있는 Kill Switch를 제공합니다.</p></div>
+    </div>
+    <div class="warn"><strong>거래소 리스크 안내.</strong> 코인 전략은 거래소 API에 의존하므로, 거래소의 장애·파산·출금제한 위험이 별도로 존재합니다. 당사는 다중 거래소 분산과 노출 한도로 이를 완화하지만 제거할 수는 없습니다.</div>
+  </div>
+</section>
+
+<!-- ═══ 5. 성과 공시 ═══ -->
+<section id="performance">
+  <div class="wrap">
+    <p class="eyebrow">PERFORMANCE DISCLOSURE</p>
+    <h2>성과는 산정 기준과 함께만 공시합니다</h2>
+    <p class="lead">수익률 숫자 하나만 보여드리지 않습니다. 모든 성과에는 기간, 수수료 차감 기준, 그리고 LIVE·PAPER·BACKTEST 배지가 함께 표기되며, 위험지표(Sharpe·MDD·변동성)를 반드시 병기합니다.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption style="text-align:left;padding:14px;font-size:13px;color:var(--sub)">2026년 월별 성과 공시 현황 <span class="badge b-paper">PAPER 모의운용</span> — 수수료 차감 후 기준 · 실계좌(LIVE) 트랙레코드는 축적 중</caption>
+        <thead><tr><th>월</th><th>구분</th><th>월 수익률</th><th>MDD</th><th>Sharpe(누적)</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td class="num">2026.01 – 06</td><td><span class="badge b-paper">PAPER</span></td><td class="num">집계·검증 중</td><td class="num">집계·검증 중</td><td class="num">집계·검증 중</td><td>제3자 검증 후 게시 예정</td></tr>
+          <tr><td class="num">2026.07 –</td><td><span class="badge b-live">LIVE</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>소액 실계좌 운용 개시 예정</td></tr>
+          <tr><td>전략별 장기 검증</td><td><span class="badge b-bt">BACKTEST</span></td><td colspan="3">전략 상세 페이지에서 방법론·기간과 함께 제공</td><td>요청 시 기관용 자료 제공</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">백테스트 결과는 실거래와 다를 수 있으며 미래 성과를 보장하지 않습니다. 당사는 검증되지 않은 수익률을 게시하지 않는 것을 원칙으로 하며, 월별 수익률 매트릭스와 낙폭(Drawdown) 곡선은 검증 완료 시점부터 이 페이지에 상시 게시됩니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 6. 기관제휴 (부록 B-2 균형형) ═══ -->
+<section id="b2b" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">INSTITUTIONAL PARTNERSHIP</p>
+    <h2>귀사의 HTS·MTS에 전략 엔진을 연결하십시오</h2>
+    <p class="lead">자산군별로 분리된 전략, Kelly 기반 포지션 사이징, 실시간 서킷브레이커가 API 모듈 형태로 제공됩니다. 모든 제휴는 귀사의 인가 범위와 내부통제 기준 안에서 설계되며, 기술 검증 자료는 NDA 하에 제공합니다.</p>
+
+    <div class="grid g3">
+      <div class="card">
+        <h3>화이트라벨</h3>
+        <p>귀사 브랜드로 자동매매 서비스를 출시합니다. 전략 엔진·리스크 엔진·대시보드를 일괄 공급하고, 운영은 귀사 정책에 맞춰 구성합니다.</p>
+        <dl class="kv"><div><dt>적합 대상</dt><dd>증권사 · 핀테크</dd></div><div><dt>도입 형태</dt><dd>엔진 일괄 + 브랜딩</dd></div></dl>
+      </div>
+      <div class="card">
+        <h3>리스크 엔진 모듈 공급</h3>
+        <p>증거금 감시, 서킷브레이커, 포지션 사이징 등 리스크 모듈만 분리해 귀사 기존 시스템에 API로 연동합니다.</p>
+        <dl class="kv"><div><dt>적합 대상</dt><dd>운용사 · 자문사</dd></div><div><dt>도입 형태</dt><dd>모듈형 API</dd></div></dl>
+      </div>
+      <div class="card">
+        <h3>공동운용 리서치</h3>
+        <p>전략 검증·백테스트 방법론·집행 품질 분석을 공동 수행합니다. PoC 4주, 파일럿 12주의 단계형 검증 프로세스를 제안합니다.</p>
+        <dl class="kv"><div><dt>적합 대상</dt><dd>기관 리서치 조직</dd></div><div><dt>도입 형태</dt><dd>공동 프로젝트</dd></div></dl>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-p">기술문서(Tech Deck) 요청</a>
+      <a href="#infra" class="btn btn-s">아키텍처 먼저 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7. 요금제 ═══ -->
+<section id="pricing">
+  <div class="wrap">
+    <p class="eyebrow">PLANS</p>
+    <h2>요금제 — 투자상품이 아닌, 소프트웨어 이용권입니다</h2>
+    <p class="lead">FULLBOX Trading 구독은 자동매매 소프트웨어 이용권입니다. 고객 본인의 브로커·거래소 계좌에 출금 권한 없는 API로 연결되며, 모든 손익은 고객 계좌에서 발생합니다. 먼저 모의계정으로 전략을 검증한 뒤 시작하세요.</p>
+
+    <div class="grid g3">
+      <div class="card plan">
+        <h3>모의계정</h3>
+        <div class="price">무료</div><div class="per">기간 제한 없음</div>
+        <ul>
+          <li>전 전략 모의운용 체험</li>
+          <li>실시간 시그널·대시보드 열람</li>
+          <li>Telegram 알림</li>
+        </ul>
+        <a href="#contact" class="btn btn-p">모의계정 시작</a>
+      </div>
+      <div class="card plan" style="border-color:var(--blue)">
+        <h3>스탠다드 구독</h3>
+        <div class="price">월 구독형</div><div class="per">요금은 출시 시 공지</div>
+        <ul>
+          <li>본인 계좌 API 연결 자동매매</li>
+          <li>자산군 전략 선택 구성</li>
+          <li>리스크 엔진·서킷브레이커 기본 적용</li>
+          <li>월간 성과·낙폭 리포트</li>
+        </ul>
+        <a href="#contact" class="btn btn-p">출시 알림 신청</a>
+      </div>
+      <div class="card plan">
+        <h3>프리미엄 멤버십</h3>
+        <div class="price">가입 심사제</div><div class="per">고액자산가 대상</div>
+        <ul>
+          <li>전담 온보딩 · 1:1 기술 브리핑</li>
+          <li>고객 본인 계좌 기반 전용 전략 구성</li>
+          <li>노출 한도·리스크 파라미터 맞춤 설정</li>
+          <li>분기별 심층 리포트</li>
+        </ul>
+        <a href="#contact" class="btn btn-s">상담 예약</a>
+      </div>
+    </div>
+    <div class="warn">
+      <strong>법적 성격 고지.</strong> 당사는 현재 자본시장법상 투자일임업·투자중개업 인가를 보유하고 있지 않으며, 개별 투자자의 투자판단을 위임받는 일임형 운용은 제공하지 않습니다. 프리미엄 멤버십을 포함한 모든 플랜은 고객 본인 명의 계좌에서 작동하는 소프트웨어·정보 제공 서비스입니다. 일임형 서비스는 관련 인가 취득(또는 인가 운용사와의 제휴) 이후 순차 제공 예정입니다.
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 8. 규제·면책 ═══ -->
+<section id="compliance" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">REGULATION &amp; DISCLAIMER</p>
+    <h2>규제 준수 현황과 제도권 진출 로드맵</h2>
+    <p class="lead">FULLBOX Trading은 규제를 마케팅 뒤에 숨기지 않습니다. 서비스의 법적 성격, 인허가 현황, 이용자 보호 체계를 아래에 상시 공개합니다.</p>
+
+    <div class="reg-block">
+      <h3>1. 서비스의 법적 성격</h3>
+      <p>당사는 현재 투자일임·투자중개 인가를 보유하지 않으며, <strong style="color:var(--navy)">자동매매 소프트웨어 및 정보 제공 서비스</strong>를 영위합니다. 개별 투자자에 대한 1:1 투자판단 위임(일임)은 제공하지 않습니다. 모든 거래는 고객 본인 명의의 브로커·거래소 계좌에서, 고객이 설정·동의한 규칙에 따라 집행됩니다.</p>
+    </div>
+
+    <div class="reg-block">
+      <h3>2. 인허가 현황 및 제도권 금융 진출 로드맵</h3>
+      <div class="tbl-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>단계</th><th>사업 형태</th><th>필요 인허가·신고 (자본시장법 기준)</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><strong>회원제 소프트웨어 구독 + 정보제공</strong></td><td>불특정 다수 대상 정보제공 관련 유사투자자문업 신고 요건 — 법무 검토 진행</td><td><span class="badge b-run">운영 중</span></td></tr>
+            <tr><td class="num">2</td><td>고액자산가 대상 자문·일임 서비스</td><td>투자자문업·투자일임업 등록 (자기자본·전문인력·전산설비 요건) 또는 등록 운용사 제휴</td><td><span class="badge b-prep">준비 중</span></td></tr>
+            <tr><td class="num">3</td><td>사모펀드 운용</td><td>일반사모집합투자업 등록</td><td><span class="badge b-plan">계획</span></td></tr>
+            <tr><td class="num">4</td><td>자산운용사 (공모 포함)</td><td>집합투자업 인가</td><td><span class="badge b-plan">계획</span></td></tr>
+            <tr><td class="num">5</td><td>증권사</td><td>투자매매업·투자중개업 인가</td><td><span class="badge b-plan">장기 계획</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">해외 — 싱가포르 MAS 라이선스는 <strong>신청 준비 중</strong>이며, 취득 완료 전에는 어떤 자료에도 취득한 것으로 표기하지 않습니다. 각 단계의 세부 요건 수치는 법무 검토 확정 후 게시합니다.</p>
+    </div>
+
+    <div class="reg-block">
+      <h3>3. 가상자산 이용자 보호</h3>
+      <ul>
+        <li>비수탁 원칙 — 당사는 고객의 가상자산과 예치금을 보관하지 않습니다.</li>
+        <li>이상거래 자동 모니터링 체계를 운영하며, 이상 감지 시 연동을 차단합니다.</li>
+        <li>연동 거래소의 이용자 보호·신고 현황을 온보딩 시 안내합니다.</li>
+        <li>거래소의 출금제한·장애·파산 등 거래상대방 위험은 별도로 존재하며, 이는 당사 통제 범위 밖임을 고지합니다.</li>
+      </ul>
+    </div>
+
+    <div class="reg-block">
+      <h3>4. 개인정보 · KYC/AML</h3>
+      <ul>
+        <li>개인정보보호법(PIPA)에 따른 개인정보 처리방침을 운영합니다.</li>
+        <li>프리미엄 멤버십 가입 시 고객확인(KYC) 절차를 거칩니다.</li>
+        <li>자금세탁 의심거래에 대해서는 관계 법령에 따라 협조합니다.</li>
+      </ul>
+    </div>
+
+    <div class="reg-block">
+      <h3>5. 투자 위험 고지 및 성과 산정 기준</h3>
+      <ul>
+        <li>모든 투자에는 원금 전부 또는 일부의 손실 위험이 있으며, 과거 성과는 미래 수익을 보장하지 않습니다.</li>
+        <li>파생상품·레버리지 거래는 예치 증거금을 초과하는 손실이 발생할 수 있습니다.</li>
+        <li>성과는 LIVE(실계좌)·PAPER(모의)·BACKTEST(시뮬레이션)로 구분하며, 기간과 수수료 차감 기준을 함께 표기합니다.</li>
+        <li>백테스트 결과는 실거래와 다를 수 있으며, 메인 페이지의 대표 성과로 사용하지 않습니다.</li>
+        <li>목표수익률은 항상 밴드로 제시하며, 확정·보장 수익을 의미하지 않습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 9. 문의 ═══ -->
+<section id="contact">
+  <div class="wrap">
+    <p class="eyebrow">CONTACT</p>
+    <h2>어떤 고객이신가요?</h2>
+    <p class="lead">문의 유형에 따라 담당 조직이 다릅니다. 아래에서 선택해 주세요.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>개인 투자자</h3>
+        <p>무료 모의계정으로 전략을 먼저 검증하세요. 구독 출시 알림도 함께 신청할 수 있습니다.</p>
+        <a class="btn btn-p" href="mailto:hello@fullbox-trading.com?subject=%5B%EB%AA%A8%EC%9D%98%EA%B3%84%EC%A0%95%5D%20%EC%8B%A0%EC%B2%AD">모의계정 신청</a>
+      </div>
+      <div class="contact-card">
+        <h3>프리미엄 멤버십</h3>
+        <p>가입 심사제로 운영됩니다. 전담 온보딩과 1:1 기술 브리핑 일정을 안내드립니다.</p>
+        <a class="btn btn-s" href="mailto:premium@fullbox-trading.com?subject=%5B%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%5D%20%EC%83%81%EB%8B%B4%20%EC%98%88%EC%95%BD">상담 예약</a>
+      </div>
+      <div class="contact-card">
+        <h3>기관 · 제휴</h3>
+        <p>아키텍처·감사로그·장애대응 체계를 포함한 기술문서를 NDA 하에 제공합니다.</p>
+        <a class="btn btn-s" href="mailto:partners@fullbox-trading.com?subject=%5B%EA%B8%B0%EA%B4%80%EC%A0%9C%ED%9C%B4%5D%20%EA%B8%B0%EC%88%A0%EB%AC%B8%EC%84%9C%20%EC%9A%94%EC%B2%AD">기술문서 요청</a>
+      </div>
+    </div>
+
+    <div class="company-info">
+      <strong>FULLBOX Trading (풀박스 트레이딩)</strong><br>
+      대표이사 박대석 · 이사장 문용준 (FULLBOX)<br>
+      경기도 고양시 덕양구 고양시청로 19, 서현빌딩 204호<br>
+      대표 문의: hello@fullbox-trading.com
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══ 푸터 ═══ -->
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>FULLBOX Trading</h4>
+        주식·FX·원자재·코인을 자산군별 전략으로 분리 운용하는 AI 자동매매 플랫폼.<br>
+        비수탁 API 연동 — 자금은 언제나 고객 계좌에 있습니다.
+      </div>
+      <div>
+        <h4>바로가기</h4>
+        <a href="#strategy">전략</a><br>
+        <a href="#risk">리스크관리</a><br>
+        <a href="#infra">API 연동</a><br>
+        <a href="#performance">성과 공시</a><br>
+        <a href="#compliance">규제·면책</a>
+      </div>
+      <div>
+        <h4>회사 정보</h4>
+        대표이사 박대석<br>
+        이사장 문용준 (FULLBOX)<br>
+        경기도 고양시 덕양구 고양시청로 19<br>서현빌딩 204호<br>
+        hello@fullbox-trading.com
+      </div>
+    </div>
+    <div class="legal">
+      <strong>투자 위험 고지.</strong> 본 사이트의 어떤 내용도 투자 권유가 아닙니다. 금융 투자에는 원금 손실 위험이 있으며, 파생상품·레버리지 거래는 예치 증거금을 초과하는 손실이 발생할 수 있습니다. 과거 성과와 백테스트 결과는 미래 수익을 보장하지 않습니다. 가상자산은 법정화폐가 아니며 가격 변동성과 거래소 관련 위험이 존재합니다.<br><br>
+      <strong>서비스의 법적 성격.</strong> FULLBOX Trading은 현재 자본시장법상 투자일임업·투자중개업 미인가 상태이며, 자동매매 소프트웨어 및 정보 제공 서비스로 운영됩니다. 일임형 운용 서비스는 관련 인가 취득(또는 인가 운용사 제휴) 이후 제공 예정입니다. 자세한 내용은 <a href="#compliance" style="color:#C7D3E2;text-decoration:underline">규제·면책</a>을 확인하십시오.<br><br>
+      © 2026 FULLBOX Trading. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
